@@ -133,7 +133,10 @@ jobs:
           MERGE_BASE=$(git merge-base FETCH_HEAD HEAD)
           ln -s /ci/.semcode.db "$GITHUB_WORKSPACE/.semcode.db"
           semcode-index --git "${MERGE_BASE}..HEAD"
-          semcode-index --lore bpf
+          # lore.kernel.org refuses GitHub-hosted runners (HTTP 403): fall back
+          # to the lore archive baked into the image.
+          semcode-index --lore bpf ||
+            echo "::warning::lore update failed, using the image's lore archive"
 
       - name: Get patch subject
         id: get-patch-subject
